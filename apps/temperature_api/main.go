@@ -6,6 +6,8 @@ import (
 	"math/rand"
 	"net/http"
 	"time"
+
+	"github.com/gorilla/mux"
 )
 
 func randomTemperature() float64 {
@@ -14,9 +16,10 @@ func randomTemperature() float64 {
 
 func handleTemperature(w http.ResponseWriter, r *http.Request) {
 	location := r.URL.Query().Get("location")
-	sensorId := r.URL.Query().Get("sensorId")
+	vars := mux.Vars(r)
+	sensorId := vars["id"]
 	if location == "" && sensorId == "" {
-		http.Error(w, "Location or sensorId is required.", http.StatusBadRequest)
+		http.Error(w, "Location or sensor id is required.", http.StatusBadRequest)
 		return
 	}
 
@@ -51,17 +54,18 @@ func handleTemperature(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	temp := fmt.Sprintf("%.2f°C", randomTemperature())
+	temp := fmt.Sprintf("%.1f", randomTemperature())
 	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprintf(w, `{"location": "%s", "sensorId": "%s", "temperature": %s}`, location, sensorId, temp)
+	fmt.Fprintf(w, `{"value": %s}`, temp)
 }
 
 func main() {
 	rand.Seed(int64(time.Now().UnixNano()))
-	http.HandleFunc("/temperature", handleTemperature)
+	router := mux.NewRouter()
+
+	router.HandleFunc("/temperature/{id}", handleTemperature).Methods("GET")
+	router.HandleFunc("/temperature", handleTemperature).Methods("GET")
+
 	log.Println("Server listening on :8081...")
-	err := http.ListenAndServe(":8081", nil)
-	if err != nil {
-		log.Fatal(err)
-	}
+	log.Fatal(http.ListenAndServe(":8081", router))
 }

@@ -7,7 +7,7 @@ COPY go.mod go.sum ./
 COPY . ./
 RUN CGO_ENABLED=0 GOOS=linux go build -o temperature
 
-FROM scratch
+FROM alpine:latest
 
 COPY --from=builder /app/temperature .
 EXPOSE 8081
