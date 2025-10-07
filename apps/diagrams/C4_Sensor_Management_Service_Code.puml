@@ -1,0 +1,64 @@
+@startuml
+package "sensorManagementService" {
+
+    class ApiController {
+    + addSensor(sensorData: String): Response
+    + removeSensor(sensorId: Int): Response
+    + getSensorData(sensorId: Int): Response
+    + updateSensor(sensorId: Int, sensorData: String): Response
+    + updateSensorSettings(sensorId: Int, settingsData: String): Response
+    + getSensorSettings(sensorId: Int): Response
+  }
+
+  class SensorService {
+    + addSensor(sensorData: String): Sensor
+    + removeSensor(sensorId: Int): void
+    + getSensor(id: Int): Sensor
+    + updateSensor(sensorId: Int, sensorData: String): boolean
+    + updateSensorSettings(sensorId: String, newSettings: String): void
+    + getSensorSettings(sensorId: Int): SensorSettings
+  }
+
+  class SensorRepository {
+    + findSensorById(sensorId: Int): Sensor
+    + createSensor(sensorData: String): Sensor
+    + removeSensor(sensor: Sensor): void
+    + updateSensor(sensor: Sensor, newData: Array): boolean
+    + updateSensorSettings(sensor: Sensor, newSettings: Array): boolean
+  }
+
+  class Sensor {
+    + Int id
+    + String type
+    + String name
+    + String location
+    + SensorSettings settings
+    + getId(): Int
+    + getType(): String
+    + getName(): String
+    + getLocation(): String
+    + getSettings(): SensorSettings
+    + create(data: Array): Sensor
+    + update(id: int, data: Array): boolean
+    + delete(id: int): void
+    + updateSettings(newSettings: SensorSettings): boolean
+  }
+
+  class SensorSettings {
+    + Int id
+    + String name
+    + String value
+    + isEnabled: boolean
+    + create(sensorId: int, data: Array): SensorSettings
+    + update(sensorSettingsId: int, data: Array): boolean
+    + delete(id: int): void
+  }
+
+  ApiController --> SensorService : uses
+  SensorService --> SensorRepository : uses
+  SensorRepository --> Sensor : manages
+  Sensor "1" -- "0..*"  SensorSettings : has
+
+}
+
+@enduml

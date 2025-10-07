@@ -1,0 +1,21 @@
+@startuml
+title sensorManagementService Component Diagram
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container_Ext(sensor, "Внешние датчики умного дома")
+Container_Ext(apiGateway, "API Gateway", "GO", "Внешний интерфейс для получения данных через REST API")
+Container_Ext(facade, "Фасад датчиков", "GO", "Компонент для унификации обращаения к датчикам с разными типами подключений")
+ContainerDb(sensorDb, "БД данных датчиков умного дома", "Postgres", "Хранит настройки и телеметрию с датчиков")
+
+' Внутренние компоненты внутри контейнера
+Container_Boundary(sensorManagementService, "Контейнер сервиса управления датчиками", "Go", "Добавляет, удаляет датчики, изменяет настройки и сохраняет в базу") {
+    Component(apiController, "API Controller", "GO, REST API", "Обеспечивает взаимодействие с API Gateway")
+}
+
+' Связи между компонентами
+Rel(facade, sensor, "Передает настройки на датчики")
+Rel(apiController, facade, "Передает настройки датчиков", "REST / JSON")
+Rel(apiController, sensorDb, "Пишет настройки датчиков в базу", "PostgreSql")
+Rel(apiGateway, apiController, "Получение и изменение настроек датчиков, подключение новых", "REST / JSON")
+@enduml

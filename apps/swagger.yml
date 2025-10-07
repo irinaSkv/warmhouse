@@ -1,0 +1,437 @@
+openapi: 3.0.0
+info:
+  title: API cистемы умного дома
+  description: Интерфейсы взаимодействия с системами умного дома.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/
+tags:
+  - name: Датчики
+    description: Операции с датчиками
+  - name: Аутентификация
+    description: Методы для авторизации и аутентификации
+  - name: Телеметрия
+    description: Методы для сбора данных с датчиков
+components:
+  schemas:
+    Sensor:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        type:
+          type: string
+        name:
+          type: string
+        location:
+          type: string
+        house_id:
+          type: integer
+    TelemetryData:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        sensor_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        value:
+          type: string
+        updated_at:
+          type: string
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+        login:
+          type: string
+        password:
+          type: string
+        created_at:
+          type: string
+    House:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        address:
+          type: string
+        name:
+          type: string
+        user_id:
+          type: integer
+        created_at:
+          type: string
+    SensorSetting:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        sensor_id:
+          type: integer
+          format: int64
+        type:
+          type: string
+        name:
+          type: string
+        value:
+          type: string
+paths:
+  /sensors:
+    post:
+      tags:
+        - Датчики
+      summary: Создать новый датчик
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                name:
+                  type: string
+                location:
+                  type: string
+                house_id:
+                  type: integer
+      responses:
+        '201':
+          description: Новый датчик успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+        '400':
+          description: Некорректные данные
+        '500':
+          description: Внутренняя ошибка сервера
+    get:
+      tags:
+        - Датчики
+      summary: Получить список всех датчиков
+      responses:
+        '200':
+          description: Список датчиков возвращён успешно
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sensor'
+        '500':
+          description: Внутренняя ошибка сервера
+  /sensors/{id}:
+    delete:
+      tags:
+        - Датчики
+      summary: Удалить датчик
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Сенсор успешно удалён
+        '404':
+          description: Сенсор не найден
+        '500':
+          description: Внутренняя ошибка сервера
+    patch:
+      tags:
+        - Датчики
+      summary: Частично обновить датчик
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                name:
+                  type: string
+                location:
+                  type: string
+                house_id:
+                  type: integer
+      responses:
+        '200':
+          description: Сенсор успешно обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+        '404':
+          description: Сенсор не найден
+        '500':
+          description: Внутренняя ошибка сервера
+  /sensors/{id}/settings:
+    get:
+      tags:
+        - Датчики
+      summary: Получить настройки датчика
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Настройки получены успешно
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SensorSetting'
+        '404':
+          description: Настройки датика не найдены
+        '500':
+          description: Внутренняя ошибка сервера
+  /sensors/{sensor_id}/settings/{id}:
+    patch:
+      tags:
+        - Датчики
+      summary: Частично обновить настройки датчика
+      parameters:
+        - name: sensor_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                name:
+                  type: string
+                value:
+                  type: string
+      responses:
+        '200':
+          description: Настройки успешно обновлены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+        '404':
+          description: Сенсор или настройка не найдены
+        '500':
+          description: Внутренняя ошибка сервера
+  /auth/register:
+    post:
+      tags:
+        - Аутентификация
+      summary: Зарегистрировать нового пользователя
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                login:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '201':
+          description: Новый пользователь зарегистрирован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Некорректные данные
+        '500':
+          description: Внутренняя ошибка сервера
+  /auth/login:
+    post:
+      tags:
+        - Аутентификация
+      summary: Войти в аккаунт
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                login:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Успешный вход
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+        '401':
+          description: Неверный логин или пароль
+        '500':
+          description: Внутренняя ошибка сервера
+  /auth/token:
+    post:
+      tags:
+        - Аутентификация
+      summary: Проверьте токен доступа
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                access_token:
+                  type: string
+      responses:
+        '200':
+          description: Токен действителен
+        '401':
+          description: Недействительный токен
+        '500':
+          description: Внутренняя ошибка сервера
+  /users/{id}/houses:
+    get:
+      tags:
+        - Дома пользователя
+      summary: Получить список домов пользователя
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Список домов получен
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/House'
+        '404':
+          description: Привзяанные дома не найдены
+        '500':
+          description: Внутренняя ошибка сервера
+    post:
+      tags:
+        - Дома пользователя
+      summary: Добавить дом пользователю
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                address:
+                  type: string
+                name:
+                  type: string
+      responses:
+        '201':
+          description: Дом успешно добавлен
+        '400':
+          description: Некорректные данные
+        '500':
+          description: Внутренняя ошибка сервера
+  /users/{user_id}/houses/{id}:
+    delete:
+      tags:
+        - Дома пользователя
+      summary: Удалить дом пользователя
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Дом успешно удалён
+        '404':
+          description: Дом не найден
+        '500':
+          description: Внутренняя ошибка сервера
+  /telemetry/data/{sensor_id}:
+    get:
+      tags:
+        - Телеметрия
+      summary: Получить последние данные с датчика
+      parameters:
+        - name: sensor_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Данные успешно получены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelemetryData'
+        '404':
+          description: Данных не найдено
+        '500':
+          description: Внутренняя ошибка сервера
