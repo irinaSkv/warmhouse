@@ -1,0 +1,25 @@
+@startuml
+title authService Component Diagram
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container_Ext(apiGateway, "API Gateway", "Внешний компонент — API шлюз для внешних запросов")
+ContainerDb(userDb, "БД аутентификации", "Postgres", "Отдельная база данных для хранения данных пользователей и токенов")
+
+Container_Boundary(authService, "SSO Authentication Service", "Go", "Обрабатывает аутентификацию пользователей и выдачу токенов") {
+  Component(authHandler, "Auth Handler", "GO", "Валидирует и обрабатывает данные с контроллера")
+  Component(tokenManager, "Token Manager", "GO", "Компонент генерации и проверки токенов")
+  Component(userStore, "User Store", "GO", "Интерфейс к базе данных")
+  Component(sessionManager, "Session Manager", "GO", "Обрабатывает сессии и токены")
+  Component(apiController, "API Controller", "GO, REST API", "Обеспечивает взаимодействие с API Gateway")
+
+}
+
+' Взаимосвязи компонентов
+Rel(apiGateway, apiController, "Логин, регистрация по REST API", "HTTP/REST")
+Rel(apiController, authHandler, "Обработка и ввалидация данных")
+Rel(authHandler, userStore, "Доступ к данным пользователей")
+Rel(authHandler, tokenManager, "Запросы создания/валидации токенов")
+Rel(userStore, userDb, "Читает/записывает данные пользователей", "PostgreSQL")
+Rel(authHandler, sessionManager, "Обработка и запись сессий пользователей")
+@enduml

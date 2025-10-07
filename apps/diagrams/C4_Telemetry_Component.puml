@@ -1,0 +1,25 @@
+@startuml
+title telemetryService Component Diagram
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container_Ext(rabbitmq, "Очереди телеметрических данных", "RabbitMQ", "Очереди сообщений телеметрических данных")
+Container_Ext(apiGateway, "API Gateway", "GO", "Внешний интерфейс для получения данных через REST API")
+Container_Ext(facade, "Фасад датчиков", "GO", "Компонент для унификации обращаения к датчикам с разными типами подключений")
+ContainerDb(sensorDb, "БД данных с сенсоров", "Postgres", "Обрабатывает телеметрию, полученную из RabbitMQ, сохраняет в базу и обслуживает API")
+
+' Внутренние компоненты внутри контейнера
+Container_Boundary(telemetryService, "Контейнер сервиса телеметрии", "Go", "Обрабатывает телеметрию, полученную из RabbitMQ, сохраняет в базу и обслуживает API") {
+    Component(rabbitConsumer, "Consumer", "GO", "Подписанный на очередь RabbitMQ компонент, получает сообщения с телеметрией из RabbitMQ")
+    Component(processor, "Processor", "GO", "Обрабатывает и валидирует телеметрию")
+    Component(apiController, "API Controller", "GO, REST API", "Обеспечивает взаимодействие с API Gateway")
+}
+
+' Связи между компонентами
+Rel(facade, rabbitmq, "Пишет данные с датчиков", "AMQP")
+Rel(rabbitConsumer, rabbitmq, "Подписывается и получает сообщения", "AMQP")
+Rel(processor, rabbitConsumer, "Обрабатывает полученные сообщения")
+Rel(processor, sensorDb, "Записывает данные", "PostgreSql")
+Rel(apiController, sensorDb, "Читает данные для API", "PostgreSql")
+Rel(apiGateway, apiController, "Получение данных телеметрии с датчиков", "REST / JSON")
+@enduml

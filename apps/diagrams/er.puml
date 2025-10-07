@@ -1,0 +1,52 @@
+@startuml
+entity User {
+  * ID: int <<PK>>
+  --
+  name : varchar
+  email : varchar
+  login : varchar
+  password : varchar
+  created_at : datetime
+}
+
+entity House {
+  * ID : int <<PK>>
+  --
+  address : varchar
+  name : varchar
+  user_id : int <<FK>>
+  created_at : datetime
+}
+
+entity Sensor {
+  * ID : int <<PK>>
+  --
+  type : enum
+  name : varchar
+  location : varchar
+  house_id : int <<FK>>
+}
+
+entity SensorSettings {
+  * ID : int <<PK>>
+  --
+  sensor_id : int <<FK>>
+  type : enum
+  name : varchar
+  value : varchar
+}
+
+entity TelemetryData {
+  * ID : int <<PK>>
+  --
+  sensor_id : int <<FK>>
+  name : varchar
+  value : varchar
+  updated_at : datetime
+}
+
+User ||--o{ House : has
+House ||--o{ Sensor : has
+Sensor ||--o{ SensorSettings : has
+Sensor ||--o{ TelemetryData : has
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+title Warm House Context Diagram
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(user, "Пользователь", "Пользователь, управляющий системой отопления")
+System(system, "Система Теплый дом", "Система управления и мониторинга отопления в доме")
+Person(admin, "Cпециалист по подключению", "Подключает датчики к системе теплого дома")
+System_Ext(sensor, "Датчики тепла", "Датики температуры в доме")
+
+Rel(user, system, "Вкл/выкл отопления в доме", "HTTPS / JSON")
+Rel(user, system, "Мониторинг температуры", "HTTPS / JSON")
+BiRel_R(system, sensor, "Передача данных о статусе вкл/выкл и о температуре")
+Rel(admin, system, "Подключение датчиков к системе Теплый дом")
+@enduml

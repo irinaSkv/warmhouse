@@ -1,0 +1,35 @@
+@startuml
+title Умный дом Container Diagram To be
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+  Person(user, "Пользователь", "Пользователь системы")
+  System(application, "Приложение Умный дом", "Приложение для получения телеметрии, подключения датчиков и управления ими")
+  System_Ext(sensor, "Датчики температуры, открытие закрытие ворот, управления светом и т.д.", "Передают данные и получают настройки")
+
+' Определяем систему "Умный дом"
+System_Boundary(system, "Умный дом") {
+  Container(apiGateway, "API Gateway", "REST API Gateway для маршрутизации запросов")
+  Container(authService, "Сервис Аутентификации", "GO", "SSO, Обеспечивает аутентификацию пользователей")
+  Container(telemetryService, "Сервис Телеметрии", "GO", "Обрабатывает и сохраняет данные с датчиков")
+  Container(sensorManagementService, "Сервис Управления Датчиками", "GO", "Настраивает и управляет датчиками температуры")
+  Container(rabbitMq, "Очередь данных телеметрии", "rabbitMq", "Получает данные, хранит до обработки")
+  Container(facade, "Фасад датчиков", "GO", "Компонент для унификации обращаения к датчикам с разными типами подключений")
+  ContainerDb(sensorsDb, "БД данных датчиков", "Postgres", "Состояние и конфигурация устройств")
+  ContainerDb(userDb, "БД аутентификации", "Postgres", "Пользовательские данные")
+}
+
+' Взаимодействия между компонентами
+Rel(user, application, "Управление, подключение, мониторинг")
+Rel(application, apiGateway, "Отправляет запросы", "REST / JSON")
+Rel(apiGateway, authService, "Передает запросы на аутентификацию пользователя", "REST / JSON")
+Rel(apiGateway, telemetryService, "Передает запросы на получение/отправку данных с датчиков", "REST / JSON")
+Rel(apiGateway, sensorManagementService, "Передает команды для настройки датчиков", "REST / JSON")
+Rel(authService, userDb, "Получаем данные по пользователю", "PostgreSql")
+BiRel_R(sensor, facade, "Передает данные о температуре, получает настройки", "any")
+Rel(facade, rabbitMq, "Передает телеметрию для обработки", "AMQP")
+Rel(telemetryService, rabbitMq, " Получает телеметрию с датчиков", "AMQP")
+Rel(sensorManagementService, facade, "Передает настройки", "REST / JSON")
+Rel(sensorManagementService, sensorsDb, "Сохраняет и получает конфигурацию датчиков", "PostgreSql")
+Rel(telemetryService, sensorsDb, "Сохраняет и получаает телеметрию с датчиков", "PostgreSql")
+@enduml
